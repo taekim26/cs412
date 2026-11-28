@@ -1,0 +1,276 @@
+/* File: static/styles-project.css */
+/* Author: Tae Yeung Kim (kimty@bu.edu), 11/28/2026 */
+/* Description: CSS for project application */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background-color: #ffffff;
+    color: #37352f;
+    line-height: 1.6;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+}
+
+/* Typography */
+h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 8px 0;
+}
+
+h2 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin: 24px 0 12px 0;
+}
+
+h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 20px 0 8px 0;
+}
+
+a {
+    color: #37352f;
+    text-decoration: underline;
+    text-decoration-color: #d3d1cb;
+    text-underline-offset: 3px;
+}
+
+a:hover {
+    text-decoration-color: #37352f;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid #e9e9e7;
+    margin: 24px 0;
+}
+
+/* Header & Navigation */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid #e9e9e7;
+}
+
+header h1 {
+    font-size: 1.2rem;
+    margin: 0;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+}
+
+nav a {
+    text-decoration: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    color: #37352f;
+}
+
+nav a:hover {
+    background-color: #efefef;
+}
+
+nav form {
+    margin: 0;
+}
+
+/* Buttons & Inputs */
+input[type="text"],
+input[type="url"],
+input[type="password"],
+input[type="date"],
+select,
+textarea {
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: #37352f;
+    background-color: #fbfbfa;
+    border: 1px solid #e0dfdc;
+    border-radius: 5px;
+    padding: 6px 10px;
+}
+
+input[type="text"]:focus,
+input[type="url"]:focus,
+input[type="password"]:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #2383e2;
+    background-color: #ffffff;
+}
+
+input[type="submit"],
+button {
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: #37352f;
+    background-color: #f7f6f3;
+    border: 1px solid #e0dfdc;
+    border-radius: 5px;
+    padding: 5px 12px;
+    cursor: pointer;
+}
+
+input[type="submit"]:hover,
+button:hover {
+    background-color: #efefef;
+}
+
+/* Dashboard Summary Stats (Notion Callout Cards) */
+.stats {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat-box {
+    flex: 1;
+    background-color: #f7f6f3;
+    border: 1px solid #e9e9e7;
+    border-radius: 6px;
+    padding: 16px;
+}
+
+.stat-box strong {
+    display: block;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.stat-box p {
+    margin: 4px 0 0 0;
+    font-size: 0.85rem;
+    color: #787774;
+}
+
+/* Plotly Chart Container */
+.chart {
+    border: 1px solid #e9e9e7;
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 24px;
+    background-color: #ffffff;
+}
+
+/* Filter Bar */
+.filter-section form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+/* Notion Database-style Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+th {
+    text-align: left;
+    font-weight: 500;
+    font-size: 0.82rem;
+    color: #787774;
+    padding: 8px 10px;
+    border-top: 1px solid #e9e9e7;
+    border-bottom: 1px solid #e9e9e7;
+}
+
+td {
+    padding: 10px;
+    border-bottom: 1px solid #e9e9e7;
+    vertical-align: top;
+}
+
+tr:hover td {
+    background-color: #f7f6f3;
+}
+
+/* Paper Detail Page */
+.paper-meta,
+.authors,
+.published-date,
+.timestamp {
+    color: #787774;
+    font-size: 0.9rem;
+    margin: 4px 0;
+}
+
+.abstract {
+    background-color: #f7f6f3;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin: 16px 0;
+}
+
+.abstract h3 {
+    margin-top: 0;
+}
+
+.review-section {
+    background-color: #fbfbfa;
+    border: 1px solid #e9e9e7;
+    border-radius: 6px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+}
+
+.review-section h3 {
+    margin-top: 0;
+}
+
+/* Form & Message Pages */
+.form-page,
+.message-page {
+    background-color: #fbfbfa;
+    border: 1px solid #e9e9e7;
+    border-radius: 6px;
+    padding: 20px 24px;
+}
+
+.form-page p {
+    margin: 12px 0;
+}
+
+.form-page label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #787774;
+    margin-bottom: 4px;
+}
+
+/* Footer */
+footer {
+    margin-top: 48px;
+    font-size: 0.82rem;
+    color: #787774;
+}

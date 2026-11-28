@@ -1,3 +1,134 @@
-from django.shortcuts import render
+# File: project/views.py
+# Author: Tae Yeung Kim (kimty@bu.edu), 11/28/2026
+# Description: class-based view for project application
 
-# Create your views here.
+from django.shortcuts import render
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from django.urls import reverse 
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.utils import timezone
+from .models import Paper, Keyword, SavedPaper, Review 
+
+import plotly 
+import plotly.graph_objs as go 
+
+# Class-Based View
+class ProjectLoginRequiredMixin(LoginRequiredMixin):
+    '''Subclass of LoginRequiredMixin for project views for logged in user'''
+    def get_login_url(self):
+        '''return the URL for the login page'''
+        return reverse('project_login')
+
+class DashboardListView(ProjectLoginRequiredMixin, ListView):
+    '''Display the logged-in user's dashboard'''
+    model = SavedPaper 
+    template_name = 'project/dashboard.html'
+    context_object_name = 'saved_papers'
+
+    def get_queryset(self):
+        '''Return recommended SavedPapers for the logged-in user, filtered by GET params'''
+        # For dashboard papers list (already recommended)
+        queryset = SavedPaper.objects.filter(
+            keyword__user=self.request.user,
+            recommended_on__isnull=False).order_by('-recommended_on', '-id')
+
+        # Filter by title search
+        q = self.request.GET.get('q', '').strip()
+        if q:
+            queryset = queryset.filter(paper__title__icontains=q)
+
+        # Filter by keyword
+        keyword_id = self.request.GET.get('keyword', '')
+        if keyword_id:
+            queryset = queryset.filter(keyword__id=keyword_id)
+
+        # Filter by review status (rated or unrated)
+        status = self.request.GET.get('status', '')
+        if status == 'rated':
+            # values_list(... flat=True) extracts only the ... column not full model objects or tuples
+            rated_paper_ids = Review.objects.filter(user=self.request.user).values_list('paper_id', flat=True)
+            queryset = queryset.filter(paper_id__in=rated_paper_ids)
+        elif status =='unrated':
+            rated_paper_ids = Review.objects.filter(user=self.request.user).values_list('paper_id', flat=True)
+            queryset = queryset.exclude(paper_id__in=rated_paper_ids)
+
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        '''Add user reviews, summary statistics, filter options, and bar chart'''
+        context = super().get_context_data(**kwargs)
+
+        # Map each paper_id to the logged-in user's Review
+        user_reviews = Review.objects.filter(user=self.request.user)
+        review_by_paper = {r.paper_id: r for r in user_reviews}
+
+        # Attach user_review directly to each SavedPaper
+        saved_papers = list(context['saved_papers'])
+        for sp in saved_papers:
+            sp.user_review = review_by_paper.get(sp.paper_id)
+        context['saved_papers'] = saved_papers
+
+        # Summary statistics for top boxes
+        all_recommended = SavedPaper.objects.filter(
+            keyword__user=self.request.user,
+            recommended_on__isnull=False
+        )
+        context['total_recommended'] = all_recommended.count()
+        context['total_rated'] = user_reviews.count()
+        context['total_comments'] = user_reviews.exclude(comment='').count()
+
+        # Filter dropdown options and current values
+        context['keywords'] = Keyword.objects.filter(user=self.request.user).order_by('term')
+        context['q'] = self.request.GET.get('q', '')
+        context['selected_keyword'] = self.request.GET.get('keyword', '')
+        context['selected_status'] = self.request.GET.get('status', '')
+
+        # Plotly bar chart
+        rating_counts = {star: 0 for star in range(1, 6)}
+        for r in user_reviews:
+            rating_counts[r.rating] += 1
+
+        x = [f'{star} ★' for star in range(1, 6)]
+        y = [rating_counts[star] for star in range(1, 6)]
+        fig = go.Bar(x=x, y=y)
+        title_text = f'My Paper Ratings Distribution (n={user_reviews.count()})'
+        graph_div_rating = plotly.offline.plot({
+            'data': [fig],
+            'layout_title_text': title_text,
+        }, auto_open=False, output_type='div')
+        context['graph_div_rating'] = graph_div_rating
+
+        return context 
+
+# Function-Based View
+def todays_pick(request):
+    '''Pick one random unrecommended paper per day for the user and render its page'''
+    if not request.user.is_authenticated:
+        return render(request, 'project/no_papers.html', {'message': "Please log in to see Today's Pick"})
+
+    today = timezone.localdate()
+
+    # Check if a paper was already recommended today
+    pick = SavedPaper.objects.filter(keyword__user=request.user, recommended_on=today).first()
+
+    # Otherwise, pick a random unrecommended paper from the vault
+    if pick is None:
+        pick = SavedPaper.objects.filter(keyword__user=request.user, recommended_on__isnull=True).order_by('?').first()
+        if pick is not None:
+            pick.recommended_on = today 
+            pick.save()
+
+    # No more paper left to recommend from the vault
+    if pick is None:
+        return render(request, 'project/no_papers.html', {'message': 'No papers left in the vault. Add a new keyword or paper!'})
+
+    # Render the paper detail page directly
+    review = Review.objects.filter(paper=pick.paper, user=request.user).first()
+    context = {
+        'paper': pick.paper,
+        'saved_paper': pick,
+        'review': review,
+    }
+
+    return render(request, 'project/paper_detail.html', context)
+
