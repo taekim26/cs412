@@ -1,0 +1,54 @@
+<!-- project/templates/project/paper_detail.html -->
+<!-- file: paper_detail.html -->
+<!-- author: Tae Yeung Kim (kimty@bu.edu), 11/29/2026 -->
+<!-- description: display a single paper and the logged-in user's review -->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<main class="paper-detail">
+    {% if saved_paper %}
+        <p class="paper-meta">
+            #{{saved_paper.keyword.term}}
+            {% if saved_paper.recommended_on %}
+                | Recommended on {{saved_paper.recommended_on}}
+            {% endif %}
+        </p>
+    {% endif %}
+
+    <h2>{{paper.title}}</h2>
+    <p class="authors">{{paper.authors}}</p>
+
+    {% if paper.published_date %}
+        <p class="published-date">Published: {{paper.published_date}}</p>
+    {% endif %}
+
+    {% if paper.url %}
+        <p><a href="{{paper.url}}" target="_blank">View on arXiv / External Link</a></p>
+    {% endif %}
+
+    {% if paper.abstract %}
+        <div class="abstract">
+            <h3>Abstract</h3>
+            <p>{{paper.abstract}}</p>
+        </div>
+    {% endif %}
+
+    <hr>
+
+    <div class="review-section">
+        <h3>Your Review</h3>
+        {% if review %}
+            <p><strong>Rating:</strong> {{review.rating}} / 5 ★</p>
+            {% if review.comment %}
+                <p><strong>Comment: </strong> {{review.comment}}</p>
+            {% endif %}
+            <p class="timestamp">{{review.created_date}}</p>
+        {% else %}
+            <p>No review yet.</p>
+        {% endif %}
+    </div>
+
+    <p><a href="{% url 'project_dashboard' %}">Back to Dashboard</a></p>
+</main>
+{% endblock %}

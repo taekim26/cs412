@@ -1,11 +1,14 @@
 # File: project/views.py
-# Author: Tae Yeung Kim (kimty@bu.edu), 11/28/2026
-# Description: class-based view for project application
+# Author: Tae Yeung Kim (kimty@bu.edu), 11/29/2026
+# Description: class-based views and function-based view for project application
 
 from django.shortcuts import render
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.urls import reverse 
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.forms import UserCreationForm 
+from django.contrib.auth.models import User 
+from django.contrib.auth import login 
 from django.utils import timezone
 from .models import Paper, Keyword, SavedPaper, Review 
 
@@ -26,7 +29,7 @@ class DashboardListView(ProjectLoginRequiredMixin, ListView):
     context_object_name = 'saved_papers'
 
     def get_queryset(self):
-        '''Return recommended SavedPapers for the logged-in user, filtered by GET params'''
+        '''return recommended SavedPapers for the logged-in user, filtered by GET params'''
         # For dashboard papers list (already recommended)
         queryset = SavedPaper.objects.filter(
             keyword__user=self.request.user,
@@ -55,7 +58,7 @@ class DashboardListView(ProjectLoginRequiredMixin, ListView):
         return queryset
 
     def get_context_data(self, **kwargs):
-        '''Add user reviews, summary statistics, filter options, and bar chart'''
+        '''add user reviews, summary statistics, filter options, and bar chart'''
         context = super().get_context_data(**kwargs)
 
         # Map each paper_id to the logged-in user's Review
@@ -99,6 +102,37 @@ class DashboardListView(ProjectLoginRequiredMixin, ListView):
         context['graph_div_rating'] = graph_div_rating
 
         return context 
+
+class PaperDetailView(ProjectLoginRequiredMixin, DetailView):
+    '''Display a single paper and the logged-in user's review'''
+    model = Paper 
+    template_name = 'project/paper_detail.html'
+    context_object_name = 'paper'
+
+    def get_context_data(self, **kwargs):
+        '''add saved_paper and review for the logged-in user'''
+        context = super().get_context_data(**kwargs)
+        context['saved_paper'] = SavedPaper.objects.filter(paper=self.object, keyword__user=self.request.user).first()
+        context['review'] = Review.objects.filter(paper=self.object, user=self.request.user).first()
+
+        return context
+
+class RegisterView(CreateView):
+    '''Create a new User account and login automatically'''
+    model = User 
+    form_class = UserCreationForm
+    template_name = 'project/register.html'
+
+    def form_valid(self, form):
+        '''save the new User and login automatically'''
+        response = super().form_valid(form)
+        login(self.request, self.object, backend='django.contrib.auth.backends.ModelBackend')
+
+        return response 
+
+    def get_success_url(self):
+        '''return the URL to display one instance of this model'''
+        return reverse('project_dashboard')
 
 # Function-Based View
 def todays_pick(request):

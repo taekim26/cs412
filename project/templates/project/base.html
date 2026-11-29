@@ -1,4 +1,59 @@
 <!-- project/templates/project/base.html -->
 <!-- file: base.html -->
-<!-- author: Tae Yeung Kim (kimty@bu.edu), 11/28/2026 -->
+<!-- author: Tae Yeung Kim (kimty@bu.edu), 11/29/2026 -->
 <!-- description: base html for the overall structure of the templates -->
+
+{% load static %}
+
+<html>
+    <head>
+        <title>PaperDaily</title>
+        <link rel="stylesheet" href="{% static 'styles-project.css' %}">
+    </head>
+    
+    <body>
+        <header>
+            <h1>PaperDaily</h1>
+            <nav>
+                <ul>
+                    {% if request.user.is_authenticated %}
+                        <li>
+                            <a href="{% url 'project_dashboard' %}">Dashboard</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'project_today' %}">Today's Pick</a>
+                        </li>
+                        <li>
+                            <form action="{% url 'project_logout' %}" method="POST">
+                                {% csrf_token %}
+                                <input type="submit" value="Logout">
+                            </form>
+                        </li>
+                    {% else %}
+                        <li>
+                            <a href="{% url 'project_login' %}">Login</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'project_register' %}">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </header>
+
+        <!-- Page specific contents -->
+        {% block content %}
+        {% endblock %}
+
+        <footer>
+            <hr>
+            {% if request.user.is_authenticated %}
+                Logged in as: {{request.user}}
+            {% else %}
+                Not logged in 
+            {% endif %}
+            <br>
+            CS412 Final Project Tae Yeung Kim
+        </footer>
+    </body>
+</html>

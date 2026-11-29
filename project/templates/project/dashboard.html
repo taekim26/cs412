@@ -1,0 +1,99 @@
+<!-- project/templates/project/dashboard.html -->
+<!-- file: dashboard.html -->
+<!-- author: Tae Yeung Kim (kimty@bu.edu), 11/29/2026 -->
+<!-- description: display the user's dashboard with statistics, rating chart, filters, and recommendation history -->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<main class="dashboard">
+    <h2>Dashboard</h2>
+
+    <!-- Summary statistics -->
+    <div class="stats">
+        <div class="stat-box">
+            <strong>{{total_recommended}}</strong>
+            <p>Papers Recommended</p>
+        </div>
+        <div class="stat-box">
+            <strong>{{total_rated}}</strong>
+            <p>Rated</p>
+        </div>
+        <div class="stat-box">
+            <strong>{{total_comments}}</strong>
+            <p>Comments</p>
+        </div>
+    </div>
+
+    <!-- Plotly bar chart -->
+    <div class="chart">
+        {{graph_div_rating | safe}}
+    </div>
+
+    <!-- Search and filter form -->
+    <div class="filter-section">
+        <h3>Recommendation History</h3>
+        <form action="{% url 'project_dashboard' %}" method="GET">
+            <input type="text" name="q" placeholder="Search title..." value="{{q}}">
+
+            <select name="keyword">
+                <option value="">All Keywords</option>
+                {% for kw in keywords %}
+                    <option value="{{kw.id}}">{{kw.term}}</option>
+                {% endfor %}
+            </select>
+
+            <select name="status">
+                <option value="">All Status</option>
+                <option value="rated" {% if selected_status == "rated" %}selected{% endif %}>Rated</option>
+                <option value="unrated" {% if selected_status == "unrated" %}selected{% endif %}>Unrated</option>
+            </select>
+
+            <input type="submit" value="Filter">
+            <a href="{% url 'project_dashboard' %}">Reset</a>
+        </form>
+    </div>
+
+    <!-- Recommendation history list -->
+    <div class="history-list">
+        {% if saved_papers %}
+            <table>
+                <tr>
+                    <th>Date</th>
+                    <th>Paper</th>
+                    <th>Keyword</th>
+                    <th>Rating</th>
+                    <th>Comment</th>
+                </tr>
+                {% for sp in saved_papers %}
+                    <tr>
+                        <td>{{sp.recommended_on}}</td>
+                        <td>
+                            <a href="{% url 'project_paper_detail' sp.paper.pk %}">
+                                {{sp.paper.title}}
+                            </a>
+                        </td>
+                        <td>#{{sp.keyword.term}}</td>
+                        <td>
+                            {% if sp.user_review %}
+                                {{sp.user_review.rating}} ★
+                            {% else %}
+                                Not rated 
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if sp.user_review and sp.user_review.comment %}
+                                Yes 
+                            {% else %}
+                                - 
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>No recommended papers yet. Click <a href="{% url 'project_today' %}">Today's Pick</a> to get started!</p>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

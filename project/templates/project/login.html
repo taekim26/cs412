@@ -1,0 +1,23 @@
+<!-- project/templates/project/login.html -->
+<!-- file: login.html -->
+<!-- author: Tae Yeung Kim (kimty@bu.edu), 11/29/2026 -->
+<!-- description: login page for the project application -->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<main class="form-page">
+    <h2>Login to PaperDaily</h2>
+    <form action="{% url 'project_login' %}" method="POST">
+        {% csrf_token %}
+        {{form.as_p}}
+        <input type="submit" value="Login">
+        {% if request.GET.next %}
+            <input type="hidden" name="next" value="{{request.GET.next}}">
+        {% else %}
+            <input type="hidden" name="next" value="{% url 'project_dashboard' %}">
+        {% endif %}
+    </form>
+    <p>Don't have an account? <a href="{% url 'project_register' %}">Register</a></p>
+</main>
+{% endblock %}

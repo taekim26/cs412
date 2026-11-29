@@ -1,0 +1,23 @@
+<!-- project/templates/project/no_papers.html -->
+<!-- file: no_papers.html -->
+<!-- author: Tae Yeung Kim (kimty@bu.edu), 11/29/2026 -->
+<!-- description: message page shown when no recommended papers are available -->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<main class="message-page">
+    <h2>Today's Pick</h2>
+    <p>{{message}}</p>
+
+    {% if request.user.is_authenticated %}
+        <p>
+            <a href="{% url 'project_dashboard' %}">Back to Dashboard</a>
+        </p>
+    {% else %}
+        <p>
+            <a href="{% url 'project_login' %}">Login</a>
+        </p>
+    {% endif %}
+</main>
+{% endblock %}
