@@ -12,6 +12,8 @@ urlpatterns = [
     path('today/', todays_pick, name="project_today"),
     # Paper and keyword views
     path('paper/<int:pk>/', PaperDetailView.as_view(), name="project_paper_detail"),
+    path('paper/new/', CreatePaperView.as_view(), name="project_add_paper"),
+    path('keyword/new/', CreateKeywordView.as_view(), name="project_add_keyword"),
     # Authentication URLs
     path('login/', auth_views.LoginView.as_view(template_name="project/login.html", next_page="project_dashboard"), name="project_login"),
     path('logout/', auth_views.LogoutView.as_view(next_page="project_login"), name="project_logout"),

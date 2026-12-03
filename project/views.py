@@ -10,7 +10,8 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User 
 from django.contrib.auth import login 
 from django.utils import timezone
-from .models import Paper, Keyword, SavedPaper, Review 
+from .models import Paper, Keyword, SavedPaper, Review
+from .forms import CreatePaperForm, CreateKeywordForm 
 
 import plotly 
 import plotly.graph_objs as go 
@@ -116,6 +117,67 @@ class PaperDetailView(ProjectLoginRequiredMixin, DetailView):
         context['review'] = Review.objects.filter(paper=self.object, user=self.request.user).first()
 
         return context
+
+class CreatePaperView(ProjectLoginRequiredMixin, CreateView):
+    '''Create a Paper and link it to one of the user's Keyword vaults'''
+    form_class = CreatePaperForm
+    template_name = 'project/create_paper_form.html'
+
+    def get_context_data(self, **kwargs):
+        '''pass the logged-in user's keywords for the vault dropdown'''
+        context = super().get_context_data(**kwargs)
+        context['keywords'] = Keyword.objects.filter(user=self.request.user).order_by('term')
+        context['error'] = ''
+
+        return context
+
+    def form_valid(self, form):
+        '''save the Paper and create a SavedPaper entry for the chosen Keyword'''
+        keyword_id = self.request.POST.get('keyword')
+        keyword = Keyword.objects.filter(pk=keyword_id, user=self.request.user).first()
+        if keyword is None:
+            context = self.get_context_data(form=form)
+            context['error'] = 'Please select one of your keywords.'
+
+            return render(self.request, self.template_name, context)
+
+        response = super().form_valid(form)
+
+        SavedPaper.objects.create(keyword=keyword, paper=self.object, added_by='manual')
+
+        return response
+
+class CreateKeywordView(ProjectLoginRequiredMixin, CreateView):
+    '''Create a new Keyword for the logged-in user'''
+    form_class = CreateKeywordForm
+    template_name = 'project/create_keyword_form.html'
+
+    def get_context_data(self, **kwargs):
+        '''pass existing keywords and empty error message'''
+        context = super().get_context_data(**kwargs)
+        context['keywords'] = Keyword.objects.filter(user=self.request.user).order_by('term')
+        context['error'] = ''
+        
+        return context
+
+    def form_valid(self, form):
+        '''attach logged-in user and prevent duplicate keywords'''
+        term = form.cleaned_data['term'].strip()
+        existing = Keyword.objects.filter(user=self.request.user, term_iexact=term).first()
+        if existing is not None:
+            context = self.get_context_data(form=form)
+            context['error'] = f'You already have the keyword "{existing.term}".'
+
+            return render(self.request, self.termplate_name, context)
+
+        form.instance.user = self.request.user 
+        form.instance.term = term 
+
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        '''return to the dashboard after adding a keyword'''
+        return reverse('project_dashboard')
 
 class RegisterView(CreateView):
     '''Create a new User account and login automatically'''
