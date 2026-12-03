@@ -1,5 +1,5 @@
 # File: project/views.py
-# Author: Tae Yeung Kim (kimty@bu.edu), 11/29/2026
+# Author: Tae Yeung Kim (kimty@bu.edu), 12/03/2026
 # Description: class-based views and function-based view for project application
 
 from django.shortcuts import render

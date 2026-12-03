@@ -1,5 +1,5 @@
 # File: project/urls.py
-# Author: Tae Yeung Kim (kimty@bu.edu), 11/29/2026
+# Author: Tae Yeung Kim (kimty@bu.edu), 12/03/2026
 # Description: URL patterns for the project application
 
 from django.urls import path

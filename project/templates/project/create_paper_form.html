@@ -1,0 +1,36 @@
+<!-- project/templates/project/create_paper_form.html -->
+<!-- file: create_paper_form.html -->
+<!-- author: Tae Yeung Kim (kimty@bu.edu), 12/03/2026 -->
+<!-- description: form to add to one of the user's keyword vaults -->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<main class="form-page">
+    <h2>Add a Paper</h2>
+
+    {% if error %}
+        <p><strong>{{error}}</strong></p>
+    {% endif %}
+
+    {% if keywords %}
+        <form action="{% url 'project_add_paper' %}" method="POST">
+            {% csrf_token %}
+            <p>
+                <label for="keyword">Keyword Vault:</label>
+                <select name="keyword" id="keyword" required>
+                    {% for kw in keywords %}
+                        <option value="{{kw.id}}">{{kw.term}}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            {{form.as_p}}
+            <input type="submit" value="Save Paper">
+        </form>
+    {% else %}
+        <p>You need at least one keyword vault before adding a paper.</p>
+        <p><a href="{% url 'project_add_keyword' %}">Add Your First Keyword</a></p>
+    {% endif %}
+    <p><a href="{% url 'project_dashboard' %}">Back to Dashboard</a></p>
+</main>
+{% endblock %}

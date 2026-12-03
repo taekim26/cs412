@@ -1,0 +1,35 @@
+<!-- project/templates/project/create_keyword_form.html -->
+<!-- file: create_keyword_form.html -->
+<!-- author: Tae Yeung Kim (kimty@bu.edu), 12/03/2026 -->
+<!-- description: form to add a new research keyword -->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<main class="form-page">
+    <h2>Add a Keyword</h2>
+    <p>Create a topic vault (e.g., <em>multiomics</em>, <em>cancer</em>) to organize your papers.</p>
+
+    {% if error %}
+        <p><strong>{{error}}</strong></p>
+    {% endif %}
+
+    <form action="{% url 'project_add_keyword' %}" method="POST">
+        {% csrf_token %}
+        {{form.as_p}}
+        <input type="submit" value="Add Keyword">
+    </form>
+
+    {% if keywords %}
+        <hr>
+        <h3>Your Keywords</h3>
+        <ul>
+            {% for kw in keywords %}
+                <li>#{{kw.term}}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <p><a href="{% url 'project_dashboard' %}">Back to Dashboard</a></p>
+</main>
+{% endblock %}
