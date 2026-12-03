@@ -12,6 +12,10 @@
 
     {% if request.user.is_authenticated %}
         <p>
+            <a href="{% url 'project_add_paper' %}">Add Paper</a>
+            |
+            <a href="{% url 'project_add_keyword' %}">Add Keyword</a>
+            |
             <a href="{% url 'project_dashboard' %}">Back to Dashboard</a>
         </p>
     {% else %}

@@ -163,7 +163,7 @@ class CreateKeywordView(ProjectLoginRequiredMixin, CreateView):
     def form_valid(self, form):
         '''attach logged-in user and prevent duplicate keywords'''
         term = form.cleaned_data['term'].strip()
-        existing = Keyword.objects.filter(user=self.request.user, term_iexact=term).first()
+        existing = Keyword.objects.filter(user=self.request.user, term__iexact=term).first()
         if existing is not None:
             context = self.get_context_data(form=form)
             context['error'] = f'You already have the keyword "{existing.term}".'
@@ -194,7 +194,7 @@ class RegisterView(CreateView):
 
     def get_success_url(self):
         '''return the URL to display one instance of this model'''
-        return reverse('project_dashboard')
+        return reverse('project_add_keyword')
 
 # Function-Based View
 def todays_pick(request):

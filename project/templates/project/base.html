@@ -24,6 +24,12 @@
                             <a href="{% url 'project_today' %}">Today's Pick</a>
                         </li>
                         <li>
+                            <a href="{% url 'project_add_paper' %}">Add Paper</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'project_add_keyword' %}">Add Keyword</a>
+                        </li>
+                        <li>
                             <form action="{% url 'project_logout' %}" method="POST">
                                 {% csrf_token %}
                                 <input type="submit" value="Logout">
