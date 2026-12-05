@@ -1,0 +1,21 @@
+<!-- project/templates/project/update_review_form.html -->
+<!-- file: update_review_form.html -->
+<!-- author: Tae Yeung Kim (kimty@bu.edu), 12/05/2026 -->
+<!-- description: form to edit an existing review for a paper -->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<main class="form-page">
+    <h2>Edit Review</h2>
+    <p><strong>Paper:</strong> {{review.paper.title}}</p>
+
+    <form action="{% url 'project_update_review' review.pk %}" method="POST">
+        {% csrf_token %}
+        {{form.as_p}}
+        <input type="submit" value="Update Review">
+    </form>
+
+    <p><a href="{% url 'project_paper_detail' review.paper.pk %}">Cancel</a></p>
+</main>
+{% endblock %}

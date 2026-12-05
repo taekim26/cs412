@@ -1,5 +1,5 @@
 # File: project/views.py
-# Author: Tae Yeung Kim (kimty@bu.edu), 12/03/2026
+# Author: Tae Yeung Kim (kimty@bu.edu), 12/05/2026
 # Description: class-based views and function-based view for project application
 
 from django.shortcuts import render
@@ -168,7 +168,7 @@ class CreateKeywordView(ProjectLoginRequiredMixin, CreateView):
             context = self.get_context_data(form=form)
             context['error'] = f'You already have the keyword "{existing.term}".'
 
-            return render(self.request, self.termplate_name, context)
+            return render(self.request, self.template_name, context)
 
         form.instance.user = self.request.user 
         form.instance.term = term 
@@ -243,7 +243,7 @@ class DeleteReviewView(ProjectLoginRequiredMixin, DeleteView):
 
     def get_success_url(self):
         '''return to the paper detail page after deleting a review'''
-        
+
         return reverse('project_paper_detail', kwargs={'pk': self.object.paper.pk})
 
 class RegisterView(CreateView):
@@ -294,4 +294,3 @@ def todays_pick(request):
     }
 
     return render(request, 'project/paper_detail.html', context)
-

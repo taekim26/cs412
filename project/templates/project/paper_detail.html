@@ -1,6 +1,6 @@
 <!-- project/templates/project/paper_detail.html -->
 <!-- file: paper_detail.html -->
-<!-- author: Tae Yeung Kim (kimty@bu.edu), 11/29/2026 -->
+<!-- author: Tae Yeung Kim (kimty@bu.edu), 12/05/2026 -->
 <!-- description: display a single paper and the logged-in user's review -->
 
 {% extends 'project/base.html' %}
@@ -44,8 +44,14 @@
                 <p><strong>Comment: </strong> {{review.comment}}</p>
             {% endif %}
             <p class="timestamp">{{review.created_date}}</p>
+            <p>
+                <a href="{% url 'project_update_review' review.pk %}">Edit</a>
+                |
+                <a href="{% url 'project_delete_review' review.pk %}">Delete</a>
+            </p>
         {% else %}
             <p>No review yet.</p>
+            <p><a href="{% url 'project_create_review' paper.pk}">Write a Review</a></p>
         {% endif %}
     </div>
 

@@ -1,0 +1,25 @@
+<!-- project/templates/project/create_review_form.html -->
+<!-- file: create_review_form.html -->
+<!-- author: Tae Yeung Kim (kimty@bu.edu), 12/05/2026 -->
+<!-- description: form to create a review for a paper -->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<main class="form-page">
+    <h2>Write a Review</h2>
+    <p><strong>Paper:</strong> {{paper.title}}</p>
+
+    {% if error %}
+        <p><strong>{{error}}</strong></p>
+    {% endif %}
+
+    <form action="{% url 'project_create_review' paper.pk %}" method="POST">
+        {% csrf_token %}
+        {{form.as_p}}
+        <input type="submit" value="Save Review">
+    </form>
+
+    <p><a href="{% url 'project_paper_detail' paper.pk %}">Cancel</a></p>
+</main>
+{% endblock %}

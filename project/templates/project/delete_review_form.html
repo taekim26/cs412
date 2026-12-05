@@ -1,0 +1,25 @@
+<!-- project/templates/project/delete_review_form.html -->
+<!-- file: delete_review_form.html -->
+<!-- author: Tae Yeung Kim (kimty@bu.edu), 12/05/2026 -->
+<!-- description: confirmation page to delete a review -->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<main class="form-page">
+    <h2>Delete Review</h2>
+    <p>Are you sure you want to delete your review for <strong>{{review.paper.title}}</strong>?</p>
+
+    <p><strong>Rating:</strong> {{review.rating}} / 5 ★</p>
+    {% if review.comment %}
+        <p><strong>Comment:</strong> {{review.comment}}</p>
+    {% endif %}
+
+    <form action="{% url 'project_delete_review' review.pk %}" method="POST">
+        {% csrf_token %}
+        <input type="submit" value="Confirm Delete">
+    </form>
+
+    <p><a href="{% url 'project_paper_detail' review.paper.pk %}">Cancel</a></p>
+</main>
+{% endblock %}
