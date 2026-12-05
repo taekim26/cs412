@@ -51,7 +51,7 @@
             </p>
         {% else %}
             <p>No review yet.</p>
-            <p><a href="{% url 'project_create_review' paper.pk}">Write a Review</a></p>
+            <p><a href="{% url 'project_create_review' paper.pk %}">Write a Review</a></p>
         {% endif %}
     </div>
 
