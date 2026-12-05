@@ -11,7 +11,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth import login 
 from django.utils import timezone
 from .models import Paper, Keyword, SavedPaper, Review
-from .forms import CreatePaperForm, CreateKeywordForm 
+from .forms import CreatePaperForm, CreateKeywordForm, ReviewForm
 
 import plotly 
 import plotly.graph_objs as go 
@@ -178,6 +178,73 @@ class CreateKeywordView(ProjectLoginRequiredMixin, CreateView):
     def get_success_url(self):
         '''return to the dashboard after adding a keyword'''
         return reverse('project_dashboard')
+
+class CreateReviewView(ProjectLoginRequiredMixin, CreateView):
+    '''Create a new Review for a specific Paper'''
+    form_class = ReviewForm 
+    template_name = 'project/create_review_form.html'
+
+    def get_context_data(self, **kwargs):
+        '''pass the Paper object and empty error message to the template'''
+        context = super().get_context_data(**kwargs)
+        paper = Paper.objects.get(pk=self.kwargs['pk'])
+        context['paper'] = paper 
+        context['error'] = ''
+
+        return context 
+
+    def form_valid(self, form):
+        '''attach paper and user, and prevent duplicate reviews by the same user'''
+        paper = Paper.objects.get(pk=self.kwargs['pk'])
+        existing = Review.objects.filter(paper=paper, user=self.request.user).first()
+        if existing is not None:
+            context = self.get_context_data(form=form)
+            context['error'] = 'You have already reviewed this paper.'
+
+            return render(self.request, self.template_name, context)
+
+        form.instance.paper = paper 
+        form.instance.user = self.request.user 
+
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        '''return to the paper detail page after creating a review'''
+
+        return reverse('project_paper_detail', kwargs={'pk': self.kwargs['pk']})
+
+class UpdateReviewView(ProjectLoginRequiredMixin, UpdateView):
+    '''Update an existing Review (owner only)'''
+    model = Review 
+    form_class = ReviewForm 
+    template_name = 'project/update_review_form.html'
+    context_object_name = 'review'
+
+    def get_queryset(self):
+        '''restrict editing to reviews owned by the logged-in user'''
+
+        return Review.objects.filter(user=self.request.user)
+
+    def get_success_url(self):
+        '''return to the paper detail page after updating a review'''
+
+        return reverse('project_paper_detail', kwargs={'pk': self.object.paper.pk})
+
+class DeleteReviewView(ProjectLoginRequiredMixin, DeleteView):
+    '''Delete an existing Review with a confirmation page (owner only)'''
+    model = Review 
+    template_name = 'project/delete_review_form.html'
+    context_object_name = 'review'
+
+    def get_queryset(self):
+        '''restrict deletion to reviews owned by the logged-in user'''
+        
+        return Review.objects.filter(user=self.request.user)
+
+    def get_success_url(self):
+        '''return to the paper detail page after deleting a review'''
+        
+        return reverse('project_paper_detail', kwargs={'pk': self.object.paper.pk})
 
 class RegisterView(CreateView):
     '''Create a new User account and login automatically'''
